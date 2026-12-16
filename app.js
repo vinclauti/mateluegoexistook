@@ -1,63 +1,33 @@
-const ES_INGLES =
-  document.documentElement.lang.toLowerCase().startsWith("en") ||
-  (typeof CONFIG_TIENDA !== "undefined" && CONFIG_TIENDA.idioma === "en");
-
-const TEXTOS = ES_INGLES
-  ? {
-      todas: "All",
-      agregar: "Add",
-      sumar: "Add",
-      agotado: "Sold out",
-      sinResultados: "No products matched your search.",
-      carritoVacio: "Your cart is empty. Add items from the catalog!",
-      minimoInicial: (min) => `Minimum order: ${min} (add items to start)`,
-      minimoFaltante: (monto, min) => `Add ${monto} more to reach the ${min} minimum order`,
-      minimoAlcanzado: (min) => `${min} minimum order reached! Ready to checkout`,
-      ahorroBundle: (nombre, packs) => `${nombre} (${packs}x)`,
-      copiado: "Copied!",
-      copiarOrden: "Copy Order",
-      saludoWsp: (tienda) => `Hi *${tienda}*! I'd like to place an order from your online store:`,
-      labelEntrega: "Delivery",
-      labelNota: "Note",
-      labelDescuento: "Bundle discount",
-      labelTotal: "ESTIMATED TOTAL"
-    }
-  : {
-      todas: "Todos",
-      agregar: "Agregar",
-      sumar: "Sumar",
-      agotado: "Agotado",
-      sinResultados: "No encontramos productos con esa búsqueda.",
-      carritoVacio: "Tu carrito está vacío. ¡Agregá productos del catálogo!",
-      minimoInicial: (min) => `Compra mínima: ${min} (agregá productos para empezar)`,
-      minimoFaltante: (monto, min) => `Sumá ${monto} más para alcanzar el mínimo de ${min}`,
-      minimoAlcanzado: (min) => `¡Mínimo de ${min} alcanzado! Ya podés enviar tu pedido`,
-      ahorroBundle: (nombre, packs) => `${nombre} (${packs}x)`,
-      copiado: "¡Copiado!",
-      copiarOrden: "Copiar texto",
-      saludoWsp: (tienda) => `¡Hola *${tienda}*! Te paso mi pedido desde tu tienda online:`,
-      labelEntrega: "Entrega",
-      labelNota: "Nota",
-      labelDescuento: "Descuento promo",
-      labelTotal: "TOTAL ESTIMADO"
-    };
+const TEXTOS = {
+  todas: "TODOS",
+  agregar: "Agregar",
+  sumar: "Sumar",
+  agotado: "Agotado",
+  sinResultados: "No encontramos productos con esa búsqueda.",
+  categoriaVacia: (cat) => `Próximamente sumaremos productos en ${cat}.`,
+  carritoVacio: "Tu carrito está vacío. ¡Agregá productos del catálogo!",
+  minimoInicial: (min) => `Compra mínima: ${min} (agregá productos para empezar)`,
+  minimoFaltante: (monto, min) => `Sumá ${monto} más para alcanzar el mínimo de ${min}`,
+  minimoAlcanzado: (min) => `¡Mínimo de ${min} alcanzado! Ya podés enviar tu pedido`,
+  ahorroBundle: (nombre, packs) => `${nombre} (${packs}x)`,
+  copiado: "¡Copiado!",
+  copiarOrden: "Copiar texto",
+  saludoWsp: (tienda) => `¡Hola *${tienda}*! Te paso mi pedido desde tu tienda online:`,
+  labelEntrega: "Entrega",
+  labelNota: "Nota",
+  labelDescuento: "Descuento promo",
+  labelTotal: "TOTAL ESTIMADO"
+};
 
 let categoriaActiva = TEXTOS.todas;
 let terminoBusqueda = "";
 let carrito = {};
+let slideActual = {};
 let ultimoPedidoTexto = "";
 
-const CLAVE_STORAGE = ES_INGLES ? "vkartes_merch_cart_en" : "vkartes_merch_cart_es";
+const CLAVE_STORAGE = "mateluegoexisto_cart_es";
 
 function formatearMoneda(valor) {
-  if (ES_INGLES) {
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: "USD",
-      minimumFractionDigits: valor % 1 === 0 ? 0 : 2,
-      maximumFractionDigits: 2
-    }).format(valor);
-  }
   return "$" + Math.round(valor).toLocaleString("es-AR");
 }
 
@@ -124,6 +94,16 @@ function calcularTotalesCarrito() {
   return { subtotal, descuento, packsAplicados, total, totalUnidades };
 }
 
+function vaciarCarrito() {
+  carrito = {};
+  const inputNota = document.getElementById("input-nota");
+  if (inputNota) inputNota.value = "";
+  const postEnvioBox = document.getElementById("post-envio-box");
+  if (postEnvioBox) postEnvioBox.classList.add("oculto");
+  guardarCarrito();
+  actualizarUI();
+}
+
 function cambiarCantidad(idProducto, delta) {
   const prod = PRODUCTOS.find((p) => p.id === idProducto);
   if (!prod || prod.agotado) return;
@@ -148,8 +128,32 @@ function cambiarCantidad(idProducto, delta) {
   actualizarUI();
 }
 
+function obtenerImagenesProducto(prod) {
+  if (Array.isArray(prod.imagenes) && prod.imagenes.length > 0) {
+    return prod.imagenes;
+  }
+  return prod.imagen ? [prod.imagen] : [];
+}
+
+function cambiarImagenProducto(idProducto, delta) {
+  const prod = PRODUCTOS.find((p) => p.id === idProducto);
+  if (!prod) return;
+  const fotos = obtenerImagenesProducto(prod);
+  if (fotos.length <= 1) return;
+
+  const actual = slideActual[idProducto] || 0;
+  const siguiente = (actual + delta + fotos.length) % fotos.length;
+  slideActual[idProducto] = siguiente;
+
+  const imgEl = document.getElementById(`img-prod-${idProducto}`);
+  const contadorEl = document.getElementById(`cnt-prod-${idProducto}`);
+  if (imgEl) imgEl.src = fotos[siguiente];
+  if (contadorEl) contadorEl.textContent = `${siguiente + 1}/${fotos.length}`;
+}
+
 function renderCategorias() {
-  const categoriasUnicas = [TEXTOS.todas, ...new Set(PRODUCTOS.map((p) => p.categoria))];
+  const categoriasConfig = Array.isArray(CONFIG_TIENDA.categorias) ? CONFIG_TIENDA.categorias : [];
+  const categoriasUnicas = [TEXTOS.todas, ...new Set([...categoriasConfig, ...PRODUCTOS.map((p) => p.categoria)])];
   const contenedor = document.getElementById("filtros-categorias");
 
   contenedor.innerHTML = categoriasUnicas
@@ -187,7 +191,11 @@ function renderProductos() {
   });
 
   if (filtrados.length === 0) {
-    grid.innerHTML = `<div class="sin-resultados">${TEXTOS.sinResultados}</div>`;
+    const mensajeVacio =
+      !q && categoriaActiva !== TEXTOS.todas
+        ? TEXTOS.categoriaVacia(categoriaActiva)
+        : TEXTOS.sinResultados;
+    grid.innerHTML = `<div class="sin-resultados">${mensajeVacio}</div>`;
     return;
   }
 
@@ -195,6 +203,10 @@ function renderProductos() {
     .map((prod) => {
       const enCarrito = carrito[prod.id] || 0;
       const esPromo = promo && promo.activa && prod.categoria === promo.categoria && !prod.agotado;
+      const esOferta = prod.etiqueta && /oferta|promo|%|descuento/i.test(prod.etiqueta);
+      const fotos = obtenerImagenesProducto(prod);
+      const idxFoto = (slideActual[prod.id] || 0) % Math.max(1, fotos.length);
+      const fotoActiva = fotos[idxFoto] || prod.imagen;
 
       return `
         <article class="card ${prod.agotado ? "sin-stock" : ""}">
@@ -208,10 +220,23 @@ function renderProductos() {
               prod.agotado
                 ? `<span class="tag-estado agotado">${TEXTOS.agotado}</span>`
                 : prod.etiqueta
-                ? `<span class="tag-estado nuevo">${prod.etiqueta}</span>`
+                ? `<span class="tag-estado ${esOferta ? "oferta" : "nuevo"}">${prod.etiqueta}</span>`
                 : ""
             }
-            <img src="${prod.imagen}" alt="${prod.nombre}" loading="lazy" />
+            <img id="img-prod-${prod.id}" src="${fotoActiva}" alt="${prod.nombre}" loading="lazy" />
+            ${
+              fotos.length > 1
+                ? `
+                  <button type="button" class="card-img-nav prev" onclick="cambiarImagenProducto('${prod.id}', -1)" aria-label="Foto anterior">
+                    <i data-lucide="chevron-left" class="icon-xs"></i>
+                  </button>
+                  <button type="button" class="card-img-nav next" onclick="cambiarImagenProducto('${prod.id}', 1)" aria-label="Foto siguiente">
+                    <i data-lucide="chevron-right" class="icon-xs"></i>
+                  </button>
+                  <span id="cnt-prod-${prod.id}" class="card-img-contador">${idxFoto + 1}/${fotos.length}</span>
+                `
+                : ""
+            }
           </div>
           <div class="card-body">
             <span class="card-cat">${prod.categoria}</span>
@@ -225,11 +250,11 @@ function renderProductos() {
                   : enCarrito > 0
                   ? `
                     <div class="stepper-card">
-                      <button type="button" onclick="cambiarCantidad('${prod.id}', -1)" aria-label="Decrease">
+                      <button type="button" onclick="cambiarCantidad('${prod.id}', -1)" aria-label="Restar">
                         <i data-lucide="minus" class="icon-xs"></i>
                       </button>
                       <span>${enCarrito}</span>
-                      <button type="button" onclick="cambiarCantidad('${prod.id}', 1)" aria-label="Increase">
+                      <button type="button" onclick="cambiarCantidad('${prod.id}', 1)" aria-label="Sumar">
                         <i data-lucide="plus" class="icon-xs"></i>
                       </button>
                     </div>
@@ -294,26 +319,36 @@ function actualizarUI() {
   const { subtotal, descuento, packsAplicados, total, totalUnidades } = calcularTotalesCarrito();
   document.getElementById("badge-carrito").textContent = totalUnidades;
 
-  const minimo = CONFIG_TIENDA.minimoCompra || 0;
-  const pct = minimo > 0 ? Math.min(100, (total / minimo) * 100) : 100;
-  document.getElementById("barra-relleno").style.width = `${pct}%`;
+  const btnVaciar = document.getElementById("btn-vaciar-carrito");
+  if (btnVaciar) btnVaciar.classList.toggle("oculto", totalUnidades === 0);
 
+  const minimo = CONFIG_TIENDA.minimoCompra || 0;
+  const progresoBox = document.querySelector(".progreso-box");
   const textoMin = document.getElementById("texto-minimo");
   const btnEnviar = document.getElementById("btn-enviar-wsp");
 
-  if (totalUnidades === 0) {
-    textoMin.textContent = TEXTOS.minimoInicial(formatearMoneda(minimo));
-    textoMin.classList.remove("cumplido");
-    btnEnviar.disabled = true;
-  } else if (total >= minimo) {
-    textoMin.textContent = TEXTOS.minimoAlcanzado(formatearMoneda(minimo));
-    textoMin.classList.add("cumplido");
-    btnEnviar.disabled = false;
+  if (minimo <= 0) {
+    if (progresoBox) progresoBox.classList.add("oculto");
+    btnEnviar.disabled = totalUnidades === 0;
   } else {
-    const faltante = minimo - total;
-    textoMin.textContent = TEXTOS.minimoFaltante(formatearMoneda(faltante), formatearMoneda(minimo));
-    textoMin.classList.remove("cumplido");
-    btnEnviar.disabled = true;
+    if (progresoBox) progresoBox.classList.remove("oculto");
+    const pct = Math.min(100, (total / minimo) * 100);
+    document.getElementById("barra-relleno").style.width = `${pct}%`;
+
+    if (totalUnidades === 0) {
+      textoMin.textContent = TEXTOS.minimoInicial(formatearMoneda(minimo));
+      textoMin.classList.remove("cumplido");
+      btnEnviar.disabled = true;
+    } else if (total >= minimo) {
+      textoMin.textContent = TEXTOS.minimoAlcanzado(formatearMoneda(minimo));
+      textoMin.classList.add("cumplido");
+      btnEnviar.disabled = false;
+    } else {
+      const faltante = minimo - total;
+      textoMin.textContent = TEXTOS.minimoFaltante(formatearMoneda(faltante), formatearMoneda(minimo));
+      textoMin.classList.remove("cumplido");
+      btnEnviar.disabled = true;
+    }
   }
 
   const lista = document.getElementById("lista-carrito");
@@ -332,11 +367,11 @@ function actualizarUI() {
               <div class="item-precio">${formatearMoneda(prod.precio)} c/u</div>
             </div>
             <div class="item-controles">
-              <button type="button" class="btn-qty" onclick="cambiarCantidad('${prod.id}', -1)" aria-label="Decrease">
+              <button type="button" class="btn-qty" onclick="cambiarCantidad('${prod.id}', -1)" aria-label="Restar">
                 <i data-lucide="minus" class="icon-xs"></i>
               </button>
               <span>${qty}</span>
-              <button type="button" class="btn-qty" onclick="cambiarCantidad('${prod.id}', 1)" aria-label="Increase">
+              <button type="button" class="btn-qty" onclick="cambiarCantidad('${prod.id}', 1)" aria-label="Sumar">
                 <i data-lucide="plus" class="icon-xs"></i>
               </button>
             </div>
@@ -407,19 +442,62 @@ function generarPedidoPreview() {
   document.getElementById("link-abrir-wsp").href =
     `https://wa.me/${CONFIG_TIENDA.whatsapp}?text=${encodeURIComponent(ultimoPedidoTexto)}`;
 
+  const postEnvioBox = document.getElementById("post-envio-box");
+  if (postEnvioBox) postEnvioBox.classList.add("oculto");
+
   document.getElementById("modal-preview").classList.remove("oculto");
   refrescarIconos();
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  const esDemo = Boolean(CONFIG_TIENDA.esDemo);
+  const bannerDemo = document.getElementById("banner-demo");
+  const footerDemoCredit = document.getElementById("footer-demo-credit");
+  const footerBajada = document.getElementById("footer-bajada");
+
+  if (bannerDemo) bannerDemo.classList.toggle("oculto", !esDemo);
+  if (footerDemoCredit) footerDemoCredit.classList.toggle("oculto", !esDemo);
+  if (footerBajada) footerBajada.textContent = esDemo ? "Demo Tienda Merch" : "Tienda online";
+
   document.getElementById("tienda-nombre").textContent = CONFIG_TIENDA.nombre;
   document.getElementById("footer-nombre").textContent = CONFIG_TIENDA.nombre;
   document.getElementById("tienda-sub").textContent = `${CONFIG_TIENDA.ubicacion} • ${CONFIG_TIENDA.horario}`;
-  document.getElementById("texto-promo").textContent = CONFIG_TIENDA.textoPromo;
+
+  const tiendaFrase = document.getElementById("tienda-frase");
+  if (tiendaFrase) {
+    if (CONFIG_TIENDA.fraseDestacada) {
+      tiendaFrase.textContent = CONFIG_TIENDA.fraseDestacada;
+      tiendaFrase.classList.remove("oculto");
+    } else {
+      tiendaFrase.classList.add("oculto");
+    }
+  }
+
+  const barraPromo = document.getElementById("barra-promo");
+  if (CONFIG_TIENDA.textoPromo) {
+    document.getElementById("texto-promo").textContent = CONFIG_TIENDA.textoPromo;
+    if (barraPromo) barraPromo.classList.remove("oculto");
+  } else if (barraPromo) {
+    barraPromo.classList.add("oculto");
+  }
+
   document.getElementById("tienda-avatar").src = CONFIG_TIENDA.avatar;
 
-  if (CONFIG_TIENDA.avatar && document.getElementById("favicon-tienda")) {
+  if (CONFIG_TIENDA.avatar && CONFIG_TIENDA.avatar.startsWith("data:image/svg+xml") && document.getElementById("favicon-tienda")) {
     document.getElementById("favicon-tienda").href = CONFIG_TIENDA.avatar;
+  }
+
+  const footerIg = document.getElementById("footer-instagram");
+  const footerIgHandle = document.getElementById("footer-ig-handle");
+  if (footerIg && footerIgHandle) {
+    const handleLimpio = (CONFIG_TIENDA.instagram || "").replace(/^@+/, "").trim();
+    if (handleLimpio) {
+      footerIg.href = `https://instagram.com/${handleLimpio}`;
+      footerIgHandle.textContent = `@${handleLimpio}`;
+      footerIg.classList.remove("oculto");
+    } else {
+      footerIg.classList.add("oculto");
+    }
   }
 
   document.querySelectorAll(".link-portfolio").forEach((el) => {
@@ -439,6 +517,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.getElementById("btn-abrir-carrito").addEventListener("click", abrirDrawerCarrito);
   document.getElementById("btn-cerrar-carrito").addEventListener("click", cerrarDrawerCarrito);
+  document.getElementById("btn-vaciar-carrito").addEventListener("click", vaciarCarrito);
   document.getElementById("overlay-carrito").addEventListener("click", cerrarDrawerCarrito);
 
   document.getElementById("btn-enviar-wsp").addEventListener("click", generarPedidoPreview);
@@ -447,6 +526,18 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("btn-cerrar-modal").addEventListener("click", () => modalPreview.classList.add("oculto"));
   modalPreview.addEventListener("click", (e) => {
     if (e.target === modalPreview) modalPreview.classList.add("oculto");
+  });
+
+  document.getElementById("link-abrir-wsp").addEventListener("click", () => {
+    const postEnvioBox = document.getElementById("post-envio-box");
+    if (postEnvioBox) postEnvioBox.classList.remove("oculto");
+    refrescarIconos();
+  });
+
+  document.getElementById("btn-confirmar-vaciado").addEventListener("click", () => {
+    vaciarCarrito();
+    modalPreview.classList.add("oculto");
+    cerrarDrawerCarrito();
   });
 
   document.getElementById("btn-copiar-pedido").addEventListener("click", async (e) => {

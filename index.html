@@ -3,62 +3,35 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mochi & Ink Studio | Tienda Online de Merch • Demo vkArtes</title>
-  <meta name="description" content="Catálogo oficial de merch ilustrado: stickers de vinilo, prints de arte y llaveros acrílicos con descuentos automáticos por combo." />
+  <title>Mate, luego existo | Tienda Online</title>
+  <meta name="description" content="Mates, accesorios y alimentos para tu mateada. Armá tu pedido online y envialo por WhatsApp." />
 
-  <!-- Hreflang SEO -->
-  <link rel="alternate" hreflang="es" href="https://merch.vkartes.com/" />
-  <link rel="alternate" hreflang="en" href="https://merch.vkartes.com/en/" />
-  <link rel="alternate" hreflang="x-default" href="https://merch.vkartes.com/" />
-
-  <!-- Detección automática de idioma (solo en HTTP/HTTPS, sin bucles) -->
-  <script>
-    (function () {
-      if (!window.location.protocol.startsWith("http")) return;
-      const params = new URLSearchParams(window.location.search);
-      if (params.get("lang") === "es") {
-        localStorage.setItem("vkartes_lang", "es");
-        window.history.replaceState({}, "", window.location.pathname);
-        return;
-      }
-      const saved = localStorage.getItem("vkartes_lang");
-      if (saved === "es") return;
-
-      const browserLang = (navigator.language || navigator.userLanguage || "").toLowerCase();
-      if (saved === "en" || browserLang.startsWith("en")) {
-        window.location.replace("/en/");
-      }
-    })();
-  </script>
+  <link rel="canonical" href="https://mateluegoexistook.com.ar/" />
 
   <!-- Open Graph / Vista previa al compartir en WhatsApp e Instagram -->
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Mochi & Ink Studio | Stickers, Prints & Accesorios" />
-  <meta property="og:description" content="¡Combiná 5 stickers por $3.000! Explorá el catálogo y enviá tu pedido listo por WhatsApp en un toque." />
-  <meta property="og:image" content="https://merch.vkartes.com/og-preview.png" />
+  <meta property="og:url" content="https://mateluegoexistook.com.ar/" />
+  <meta property="og:title" content="Mate, luego existo | Tienda Online" />
+  <meta property="og:description" content="Explorá el catálogo de mates, accesorios y alimentos y enviá tu pedido listo por WhatsApp en un toque." />
+  <meta property="og:image" content="https://mateluegoexistook.com.ar/img/mateluegoexisto.jpg" />
 
-  <!-- Favicon dinámico (se actualiza con el avatar de productos.js) -->
-  <link id="favicon-tienda" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ffd6e7'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='28' fill='%232d1f3d'%3EM%3C/text%3E%3C/svg%3E" />
+  <!-- Favicon -->
+  <link id="favicon-tienda" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231A1A1A'/%3E%3Ccircle cx='50' cy='14' r='6' fill='%23F26522'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='900' font-size='30' fill='%23FFFFFF'%3EM%3C/text%3E%3C/svg%3E" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Quicksand:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Banner Demo vkArtes -->
-  <div class="banner-demo">
+  <!-- Banner Demo (se muestra solo si CONFIG_TIENDA.esDemo === true) -->
+  <div id="banner-demo" class="banner-demo oculto">
     <span>
       <i data-lucide="sparkles" class="icon-xs"></i>
       <strong>Demo interactiva de Tienda Merch</strong> por
       <a href="#" class="link-portfolio" target="_blank" rel="noopener noreferrer">vkArtes</a>
     </span>
     <div class="banner-demo-derecha">
-      <div class="lang-switch" aria-label="Selector de idioma">
-        <span class="lang-activo">ES</span>
-        <span>/</span>
-        <a href="/en/" onclick="localStorage.setItem('vkartes_lang', 'en')">EN</a>
-      </div>
       <a href="#" class="link-portfolio btn-demo-cta" data-ancla="#planes" target="_blank" rel="noopener noreferrer">
         Quiero mi tienda así
         <i data-lucide="arrow-right" class="icon-xs"></i>
@@ -67,8 +40,8 @@
   </div>
 
   <!-- Barra de Promo -->
-  <div class="barra-promo">
-    <i data-lucide="badge-percent" class="icon-xs"></i>
+  <div id="barra-promo" class="barra-promo">
+    <i data-lucide="truck" class="icon-xs"></i>
     <span id="texto-promo"></span>
   </div>
 
@@ -77,9 +50,12 @@
     <div class="contenedor">
       <div class="header-top">
         <div class="marca-box">
-          <img id="tienda-avatar" class="avatar-marca" src="" alt="Avatar de la tienda" />
-          <div>
-            <h1 id="tienda-nombre">Mochi & Ink Studio</h1>
+          <img id="tienda-avatar" class="avatar-marca" src="img/mateluegoexisto.jpg" alt="Logo Mate, luego existo" />
+          <div class="marca-texto">
+            <div class="marca-titulo-fila">
+              <h1 id="tienda-nombre">Mate, luego existo</h1>
+              <span id="tienda-frase" class="tienda-frase"></span>
+            </div>
             <p id="tienda-sub" class="tienda-sub"></p>
           </div>
         </div>
@@ -95,7 +71,7 @@
         <div id="filtros-categorias" class="filtros"></div>
         <div class="buscador-box">
           <i data-lucide="search" class="icon-xs buscador-icono"></i>
-          <input type="search" id="input-busqueda" placeholder="Buscar stickers, prints, llaveros..." autocomplete="off" />
+          <input type="search" id="input-busqueda" placeholder="Buscar mates, accesorios, alimentos, stickers..." autocomplete="off" />
         </div>
       </div>
     </div>
@@ -108,10 +84,22 @@
 
   <!-- Footer -->
   <footer class="footer">
-    <p>
-      <strong id="footer-nombre">Mochi & Ink Studio</strong> (Demo Tienda Merch) • Creada con
-      <a href="#" class="link-portfolio" target="_blank" rel="noopener noreferrer">vkArtes</a>
-    </p>
+    <div class="contenedor footer-contenido">
+      <p class="footer-marca">
+        <strong id="footer-nombre">Mate, luego existo</strong>
+        <span id="footer-separador" class="footer-sep">•</span>
+        <span id="footer-bajada">Tienda online</span>
+      </p>
+      <div class="footer-links">
+        <a id="footer-instagram" href="https://instagram.com/mateluegoexistook" target="_blank" rel="noopener noreferrer" class="footer-ig">
+          <i data-lucide="instagram" class="icon-xs"></i>
+          <span id="footer-ig-handle">@mateluegoexistook</span>
+        </a>
+        <span id="footer-demo-credit" class="footer-demo-credit oculto">
+          • Creada con <a href="#" class="link-portfolio" target="_blank" rel="noopener noreferrer">vkArtes</a>
+        </span>
+      </div>
+    </div>
   </footer>
 
   <!-- Overlay + Drawer Carrito -->
@@ -122,9 +110,15 @@
         <i data-lucide="shopping-bag" class="icon-sm"></i>
         <h2 id="titulo-carrito">Tu Pedido</h2>
       </div>
-      <button type="button" id="btn-cerrar-carrito" class="btn-cerrar" aria-label="Cerrar carrito">
-        <i data-lucide="x" class="icon-xs"></i>
-      </button>
+      <div class="carrito-header-acciones">
+        <button type="button" id="btn-vaciar-carrito" class="btn-vaciar-carrito oculto" title="Vaciar carrito">
+          <i data-lucide="trash-2" class="icon-xs"></i>
+          <span>Vaciar</span>
+        </button>
+        <button type="button" id="btn-cerrar-carrito" class="btn-cerrar" aria-label="Cerrar carrito">
+          <i data-lucide="x" class="icon-xs"></i>
+        </button>
+      </div>
     </div>
 
     <!-- Barra progreso mínimo -->
@@ -154,8 +148,8 @@
         <select id="select-entrega"></select>
       </div>
       <div class="campo-form">
-        <label for="input-nota">Nota o @usuario de Instagram (opcional):</label>
-        <input type="text" id="input-nota" placeholder="Ej: @tuusuario, retiro en feria..." />
+        <label for="input-nota">Nota (opcional):</label>
+        <input type="text" id="input-nota" placeholder="Ej: horario de entrega, color, dedicatoria..." />
       </div>
 
       <div class="resumen-montos">
@@ -204,11 +198,18 @@
           <i data-lucide="arrow-up-right" class="icon-xs"></i>
         </a>
       </div>
+      <div id="post-envio-box" class="post-envio-box oculto">
+        <span>¿Ya enviaste tu pedido?</span>
+        <button type="button" id="btn-confirmar-vaciado" class="btn-confirmar-vaciado">
+          <i data-lucide="check" class="icon-xs"></i>
+          <span>Vaciar carrito</span>
+        </button>
+      </div>
     </div>
   </div>
 
   <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="/productos.js"></script>
-  <script src="/app.js"></script>
+  <script src="productos.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>

@@ -1,0 +1,31 @@
+Categorías del catálogo: TODOS, MATES, ACCESORIOS, ALIMENTOS
+
+Productos (Nombre | Categoría | Precio ARS | | Estado | Descripción corta):
+1. Mate Poligonal Materate | MATES | 10000 | | disponible | Mate de PVC con diseño poligonal moderno.
+2. Mateava No se lava | MATES | 8000 | | disponible | Mate de plástico térmico con tapa incluida.
+3. Mate Imperial Coco PVC | MATES | 15000 | | disponible | Estilo imperial en PVC texturado con virola metálica labrada.
+4. Mate Camionero | MATES | 20000 | | disponible | Mate camionero clásico de boca ancha con virola metálica.
+5. Poritos | MATES | 5000 | | disponible | Mates tipo poro clásicos en variedad de colores.
+6. Mate Galleta | MATES | 33000 | | disponible | Mate galleta tradicional con aplique central decorativo y base.
+7. Mate Yuyero | MATES | 30000 | | disponible | Mate de madera con compartimento lateral integrado para yuyos o hierbas.
+8. Mate Torpedo + Alpaca + Bolas de Bronce | MATES | 60000 | | disponible | Mate torpedo de cuero cincelado con virola de alpaca y detalles en bronce.
+9. Mate Cuero Vegano | MATES | 27000 | | disponible | Mate forrado en cuero vegano negro con virola metálica labrada.
+10. Mate Pezuña | MATES | 45000 | | disponible | Mate artesanal estilo pezuña con virola metálica.
+11. Mate Tribal Calabaza Alpaca | MATES | 33000 | | disponible | Mate de calabaza con grabado tribal y virola de alpaca.
+12. Mate Ranchero Algarrobo | MATES | 31500 | | disponible | Mate ranchero de madera de algarrobo con terminación artesanal.
+13. Mate PVC Imperial | MATES | 13000 | | disponible | Mate imperial de PVC negro resistente con virola labrada.
+14. Mate Algarrobo Lustrado Imperial | MATES | 34000 | | disponible | Mate de madera de algarrobo lustrada con virola imperial labrada.
+15. Mate Poligonal con Manijas | MATES | 5000 | | disponible | Mate poligonal liviano con asas laterales integradas.
+16. Mate Galleta PVC | MATES | 15000 | | disponible | Mate estilo galleta en PVC con grabado en relieve y virola metálica.
+17. Bombilla Acero Inoxidable | ACCESORIOS | 2500 | | disponible | Bombilla clásica de acero inoxidable resistente y fácil de limpiar.
+18. Bombilla "No se tapa" Acero Inox | ACCESORIOS | 6000 | | disponible | Bombilla de acero inoxidable pico de loro con filtro de coco. ¡Intapable!
+19. Tapa Látex Cerradora de Mate | ACCESORIOS | 8000 | | disponible | Tapa flexible de látex marca AFA para transportar el mate sin volcar yerba.
+20. Limpiador de Bombilla | ACCESORIOS | 1000 | | disponible | Cepillo limpiador flexible para mantener el interior de la bombilla impecable.
+21. Cierra Paquete Clip c/ Tapa Rosca | ACCESORIOS | 3000 | | disponible | Clip hermético con pico vertedor y tapa a rosca para paquetes de yerba.
+22. Filtro para Bombilla de Mate x 2 | ACCESORIOS | 1000 | | disponible | Pack por 2 filtros descartables/reutilizables para evitar el paso de polvo de yerba.
+23. Luz LED Matera | ACCESORIOS | 5000 || nuevo | Luz LED portátil que se sujeta a la bombilla; ilumina el interior del mate para cebar de noche o en viajes.
+24. "Cosito" del Mate | ACCESORIOS | 12000 || nuevo | Accesorio de acero inoxidable adaptable a cualquier bombilla para regular la caída del agua y evitar que la yerba se lave rápido.
+25. Termo Mate Todo en Uno | ACCESORIOS | 30000 | | disponible | Termo matero todo en 1 práctico y portátil, ideal para el trabajo y los viajes.
+26. Turrón de Maní (Pack x 5) | ALIMENTOS | 1000 | | disponible | Pack por 5 unidades de turrón de maní clásico para acompañar la mateada.
+27. Pack de Cubanitos | ALIMENTOS | 2000 | | disponible | Pack de cubanitos listos para rellenar, ideales para acompañar el mate.
+28. Cubanitos Rellenos (c/u) | ALIMENTOS | 1000 | | disponible | Precio por unidad. Cubanitos rellenos o para rellenar en el momento, ideales para eventos y meriendas.
