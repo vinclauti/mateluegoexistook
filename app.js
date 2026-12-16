@@ -21,6 +21,7 @@ const TEXTOS = {
 
 let categoriaActiva = TEXTOS.todas;
 let terminoBusqueda = "";
+let ordenActivo = "destacados";
 let carrito = {};
 let slideActual = {};
 let ultimoPedidoTexto = "";
@@ -189,6 +190,12 @@ function renderProductos() {
       prod.categoria.toLowerCase().includes(q);
     return coincideCat && coincideTexto;
   });
+
+  if (ordenActivo === "precio-asc") {
+    filtrados.sort((a, b) => a.precio - b.precio);
+  } else if (ordenActivo === "precio-desc") {
+    filtrados.sort((a, b) => b.precio - a.precio);
+  }
 
   if (filtrados.length === 0) {
     const mensajeVacio =
@@ -509,6 +516,11 @@ document.addEventListener("DOMContentLoaded", () => {
   selectEntrega.innerHTML = CONFIG_TIENDA.opcionesEntrega
     .map((op) => `<option value="${op}">${op}</option>`)
     .join("");
+
+  document.getElementById("select-orden").addEventListener("change", (e) => {
+    ordenActivo = e.target.value;
+    renderProductos();
+  });
 
   document.getElementById("input-busqueda").addEventListener("input", (e) => {
     terminoBusqueda = e.target.value;

@@ -276,6 +276,45 @@ body {
   color: var(--blanco);
 }
 
+.controles-derecha {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.orden-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.orden-icono {
+  position: absolute;
+  left: 0.8rem;
+  color: var(--primario);
+  pointer-events: none;
+}
+
+.orden-box select {
+  padding: 0.5rem 0.9rem 0.5rem 2.15rem;
+  border-radius: var(--radio-btn);
+  border: 1px solid var(--borde);
+  background: var(--bg-sec);
+  font-family: var(--font-cuerpo);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--texto);
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.orden-box select:focus {
+  outline: none;
+  background: var(--blanco);
+  border-color: var(--texto);
+}
+
 .buscador-box {
   position: relative;
   display: flex;
@@ -1156,6 +1195,9 @@ body {
 }
 
 @media (max-width: 600px) {
+  .controles-derecha,
+  .orden-box,
+  .orden-box select,
   .buscador-box,
   .buscador-box input {
     width: 100%;

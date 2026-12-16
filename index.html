@@ -69,9 +69,19 @@
 
       <div class="controles-catalogo">
         <div id="filtros-categorias" class="filtros"></div>
-        <div class="buscador-box">
-          <i data-lucide="search" class="icon-xs buscador-icono"></i>
-          <input type="search" id="input-busqueda" placeholder="Buscar mates, accesorios, alimentos, stickers..." autocomplete="off" />
+        <div class="controles-derecha">
+          <div class="orden-box">
+            <i data-lucide="arrow-up-down" class="icon-xs orden-icono"></i>
+            <select id="select-orden" aria-label="Ordenar productos">
+              <option value="destacados">Ordenar: Destacados</option>
+              <option value="precio-asc">Precio: Menor a mayor</option>
+              <option value="precio-desc">Precio: Mayor a menor</option>
+            </select>
+          </div>
+          <div class="buscador-box">
+            <i data-lucide="search" class="icon-xs buscador-icono"></i>
+            <input type="search" id="input-busqueda" placeholder="Buscar mates, accesorios, alimentos, stickers..." autocomplete="off" />
+          </div>
         </div>
       </div>
     </div>
