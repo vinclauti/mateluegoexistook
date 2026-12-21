@@ -459,11 +459,9 @@ function generarPedidoPreview() {
 document.addEventListener("DOMContentLoaded", () => {
   const esDemo = Boolean(CONFIG_TIENDA.esDemo);
   const bannerDemo = document.getElementById("banner-demo");
-  const footerDemoCredit = document.getElementById("footer-demo-credit");
   const footerBajada = document.getElementById("footer-bajada");
 
   if (bannerDemo) bannerDemo.classList.toggle("oculto", !esDemo);
-  if (footerDemoCredit) footerDemoCredit.classList.toggle("oculto", !esDemo);
   if (footerBajada) footerBajada.textContent = esDemo ? "Demo Tienda Merch" : "Tienda online";
 
   document.getElementById("tienda-nombre").textContent = CONFIG_TIENDA.nombre;
