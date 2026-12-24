@@ -246,9 +246,9 @@ function renderProductos() {
             }
           </div>
           <div class="card-body">
-            <span class="card-cat">${prod.categoria}</span>
+            ${categoriaActiva === TEXTOS.todas ? `<span class="card-cat">${prod.categoria}</span>` : ""}
             <h3 class="card-titulo">${prod.nombre}</h3>
-            <p class="card-desc">${prod.descripcion}</p>
+            <p class="card-desc" title="${prod.descripcion.replace(/"/g, "&quot;")}">${prod.descripcion}</p>
             <div class="card-footer">
               <span class="card-precio">${formatearMoneda(prod.precio)}</span>
               ${
